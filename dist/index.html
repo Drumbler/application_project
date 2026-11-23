@@ -7,6 +7,7 @@
   <title>Поставщики муки — Мукосвод</title>
   <link rel="stylesheet" href="styles.css">
   <script src="suppliers.js" defer></script>
+  <script src="catalog-search.js" defer></script>
   <script src="catalog.js" defer></script>
 </head>
 <body>
@@ -27,6 +28,23 @@
     </section>
     <section class="directory" id="directory" tabindex="-1" aria-labelledby="directory-title">
       <div class="section-heading"><h2 id="directory-title">Каталог</h2><span class="count" id="count" hidden></span></div>
+      <form id="filters" class="filters" aria-label="Поиск и фильтры" hidden>
+        <div class="filter-fields">
+          <label for="query">Поиск<input id="query" type="search" placeholder="Товар или поставщик"></label>
+          <label for="category">Категория<select id="category"><option value="">Все категории</option></select></label>
+          <label for="city">Город доставки в России<input id="city" type="text" list="cities" placeholder="Все города"><datalist id="cities"></datalist></label>
+          <label for="volume">Объём заказа, т<input id="volume" inputmode="decimal" type="text" placeholder="Например, 2,5"></label>
+        </div>
+        <p id="volume-error" class="input-error" hidden>Введите объём больше нуля в тоннах, например 2,5.</p>
+        <div class="filter-actions">
+          <label class="check-label" for="include-unknown"><input type="checkbox" id="include-unknown" disabled> Включить поставщиков, у которых нужно уточнить доставку</label>
+          <button type="reset" class="reset">Сбросить</button>
+        </div>
+        <div class="sort-row"><label for="sort">Сортировка</label>
+          <select id="sort"><option value="recommended">По соответствию условиям</option><option value="minimum">По минимальной партии</option><option value="name">По названию</option></select>
+        </div>
+      </form>
+      <span id="results-status" class="sr-only" role="status"></span>
       <noscript><p>Для отображения карточек включите JavaScript в браузере.</p></noscript>
       <div class="directory-grid" id="cards"></div>
     </section>
