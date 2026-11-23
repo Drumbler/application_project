@@ -10,6 +10,7 @@
   <script src="catalog-search.js" defer></script>
   <script src="catalog.js" defer></script>
   <script src="import.js" defer></script>
+  <script src="site-import.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#directory">К списку поставщиков</a>
@@ -65,6 +66,34 @@
             </div>
           </fieldset>
           <p role="status" id="import-status"></p>
+        </div>
+      </details>
+      <details id="site-panel" class="import-panel">
+        <summary><span>Импорт с сайтов</span><span class="format-note">До 10 адресов</span></summary>
+        <div class="import-body">
+          <p id="site-local">Для импорта запустите <code>npm start</code> в папке проекта и откройте локальный адрес из терминала.</p>
+          <fieldset id="site-controls" hidden>
+            <legend class="sr-only">Добавление предложений с сайтов</legend>
+            <label class="field-label" for="site-urls">Страницы поставщиков</label>
+            <textarea id="site-urls" rows="4" placeholder="https://…" aria-describedby="site-instructions"></textarea>
+            <p id="site-instructions">Вставьте по одному адресу в строке. Подтверждённые предложения сохранятся в каталог после обработки страницы.</p>
+            <div class="import-actions">
+              <button id="site-demo" type="button" class="mapping-link" disabled>Подставить учебные примеры</button>
+              <button id="site-examples" type="button" class="mapping-link" hidden>Подставить сайты поставщиков</button>
+            </div>
+            <p id="site-demo-note" hidden>Учебные страницы хранятся локально. Их можно обработать по правилам без сети и ключей.</p>
+            <label class="field-label" for="site-mode">Способ извлечения данных</label>
+            <select id="site-mode">
+              <option value="rules">По правилам · без ключа</option>
+              <option value="openai" disabled>OpenAI · не настроен</option>
+              <option value="ollama" disabled>Ollama · не настроена</option>
+            </select>
+            <p id="site-openai-note" hidden>В этом режиме текст открытой страницы отправляется в OpenAI для извлечения предложений.</p>
+            <div><button id="site-start" type="button" class="primary-action">Обработать сайты</button></div>
+          </fieldset>
+          <p id="site-status" role="status"></p>
+          <h3 id="site-report-title" hidden>Результат обработки</h3>
+          <ol id="site-results" class="site-results" aria-label="Результат по каждой странице"></ol>
         </div>
       </details>
       <form id="filters" class="filters" aria-label="Поиск и фильтры" hidden>

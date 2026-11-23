@@ -53,7 +53,9 @@ function createOffer(offer) {
   if (offer.city) facts.push("Доставка — " + offer.city);
   if (facts.length) block.append(element("p", "offer-facts", facts.join(" · ")));
   const date = new Date(offer.importedAt);
-  const source = [offer.filename, offer.sheet, "строка " + offer.row];
+  const isSite = offer.originType === "site";
+  const method = { rules: "По правилам", openai: "OpenAI", ollama: "Ollama" };
+  const source = isSite ? [method[offer.mode] || "Импорт с сайта"] : [offer.filename, offer.sheet, "строка " + offer.row];
   if (Number.isFinite(date.getTime())) source.push("импорт " + formatDate.format(date));
   block.append(element("p", "offer-source", source.join(" · ")));
   const corrected = Object.entries(offer.corrections ?? {}).map(([key, original]) => {
@@ -61,8 +63,21 @@ function createOffer(offer) {
     return (correctionFields[key] ?? key) + (originalText ? " (было «" + originalText + "»)" : " (было пусто)");
   });
   if (corrected.length) block.append(element("p", "offer-source", "Исправлено вручную: " + corrected.join(", ") + "."));
-  const link = webLink(offer.url, "Сайт из прайс-листа");
+  if (isSite && offer.demo) block.append(element("span", "demo-label", "Учебный пример"));
+  if (isSite) block.append(element("blockquote", "offer-quote", offer.evidence));
+  let link;
+  if (isSite && offer.demo) {
+    link = createLink("/api/site-demo?url=" + encodeURIComponent(offer.sourceUrl), "Учебная страница · " + offer.sourceUrl, "source");
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+  } else {
+    link = webLink(isSite ? offer.sourceUrl : offer.url, isSite ? offer.sourceUrl : "Сайт из прайс-листа");
+  }
   if (link) block.append(link);
+  if (isSite && !offer.demo && offer.companySourceUrl && offer.companySourceUrl !== offer.sourceUrl) {
+    const companySource = webLink(offer.companySourceUrl, "Источник названия поставщика");
+    if (companySource) block.append(companySource);
+  }
   if (offer.phone && /^tel:\+?[\d -]+$/i.test(offer.phoneHref ?? "")) {
     block.append(createLink(offer.phoneHref, offer.phone, "contact-link"));
   } else if (offer.phone) block.append(element("span", "", offer.phone));
@@ -84,7 +99,9 @@ function createCard({ supplier, reasons, offers, showBase }) {
   }
   if (offers.length) {
     const list = element("section", "offers");
-    list.append(element("h4", "", "Из прайс-листов"));
+    const hasSite = offers.some(offer => offer.originType === "site");
+    const hasFile = offers.some(offer => offer.originType !== "site");
+    list.append(element("h4", "", hasSite ? (hasFile ? "Предложения из файлов и сайтов" : "С сайта поставщика") : "Из прайс-листов"));
     for (const offer of offers) list.append(createOffer(offer));
     card.append(list);
   }
