@@ -1,26 +1,6 @@
 const assert = require("node:assert/strict");
 const { test } = require("node:test");
 const { createServerFixture } = require("../checks/isolated-server.cjs");
-const { createStore } = require("../lib/store.cjs");
-
-test("Изменение опубликованной цены обновляет позицию, и пропуск сохраняет прежние данные", t => {
-  const store = createStore(":memory:");
-  t.after(() => store.close());
-  const result = { company: "Тестовая мельница", offers: [{
-    product: "Мука пшеничная", category: "Пшеничная мука", sourceUrl: "https://demo.example/flour",
-    evidence: "Мука пшеничная 54 ₽/кг", price: 54, unit: "кг"
-  }] };
-  assert.equal(store.saveSite(result, "rules").status, "added");
-  result.offers[0].price = 56;
-  result.offers[0].evidence = "Мука пшеничная 56 ₽/кг";
-  assert.equal(store.saveSite(result, "rules").status, "updated");
-  const saved = store.catalog();
-  assert.equal(saved[0].offers.length, 1);
-  assert.equal(saved[0].offers[0].pricePerKg, 56);
-  assert.equal(store.saveSite(result, "rules").status, "unchanged");
-  assert.equal(store.saveSite({ ...result, offers: [] }, "rules").status, "skipped");
-  assert.deepEqual(store.catalog(), saved);
-});
 
 test("Демо-сайты проходят через API, повтор и пропуск не добавляют позиции, источники переживают рестарт", async t => {
   const server = await createServerFixture();

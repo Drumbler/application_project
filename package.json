@@ -7,14 +7,11 @@
     "node": ">=22.12.0"
   },
   "scripts": {
-    "start": "node --env-file-if-exists=.env --experimental-sqlite server.cjs",
-    "test": "node --experimental-sqlite --test"
+    "start": ".\\.venv\\Scripts\\python.exe -m backend",
+    "test": "node --test tests/catalog.test.cjs tests/search.test.cjs tests/import.test.cjs tests/site-import.test.cjs"
   },
-  "dependencies": {
-    "cheerio": "1.0.0",
-    "csv-parse": "6.1.0",
+  "devDependencies": {
     "exceljs": "4.4.0",
-    "ipaddr.js": "2.2.0",
-    "unzipper": "0.10.14"
+    "playwright": "1.62.1"
   }
 }

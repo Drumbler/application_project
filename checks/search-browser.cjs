@@ -2,18 +2,25 @@ const path = require("node:path");
 const { pathToFileURL } = require("node:url");
 const assert = require("node:assert/strict");
 const { chromium } = require("playwright");
+const { createServerFixture } = require("./isolated-server.cjs");
 
 const bavly = "Бавлинский мукомольный комбинат";
 const samara = "Торговый дом Шихобалова";
 const vladimir = "ВКХП «Мукомол»";
 async function main() {
+  const server = await createServerFixture();
   const browser = await chromium.launch({ channel: "chrome", headless: true });
   try {
-    for (const width of [1440, 375]) {
-      const page = await browser.newPage({ viewport: { width, height: 1000 }, offline: true });
+    await server.start();
+    const localFile = pathToFileURL(path.resolve(__dirname, "../dist/index.html")).href;
+    for (const [url, width] of [[server.url, 1440], [server.url, 375], [localFile, 375]]) {
+      const offline = url === localFile;
+      const page = await browser.newPage({ viewport: { width, height: 1000 }, offline });
       const errors = [];
       page.on("pageerror", error => errors.push(error.message));
-      await page.goto(pathToFileURL(path.resolve(__dirname, "../dist/index.html")).href);
+      const catalogue = offline ? null : page.waitForResponse(r => r.url().endsWith("/api/catalog") && r.ok());
+      await page.goto(url);
+      if (catalogue) await catalogue;
       const names = page.locator("article h3");
       const expected = async (...list) => assert.deepEqual(await names.allTextContents(), list);
       async function reset() {
@@ -64,11 +71,12 @@ async function main() {
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       assert.deepEqual(errors, []);
       if (width === 1440 && process.argv[2]) await page.screenshot({ path: process.argv[2], fullPage: true });
-      console.log("PASS", width, "file://, search, free destination, uncertain routes, decimal size, reasons, ranking, sort, reset, no results and validation");
+      console.log("PASS", width, offline ? "file://" : "Python API", "search, free destination, uncertain routes, decimal size, reasons, ranking, sort, reset, no results and validation");
       await page.close();
     }
   } finally {
     await browser.close();
+    await server.dispose();
   }
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });

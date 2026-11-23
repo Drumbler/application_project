@@ -1,0 +1,541 @@
+{
+  "payload": {
+    "filename": "Прайс.xlsx",
+    "sheet": "Опт-1",
+    "mapping": {
+      "url": 9,
+      "company": 0,
+      "product": 1,
+      "category": 2,
+      "city": 3,
+      "price": 4,
+      "unit": 5,
+      "packKg": 6,
+      "minTonnes": 7,
+      "phone": 8
+    },
+    "rows": [
+      [
+        "Поставщик",
+        "Товар",
+        "Категория",
+        "Город доставки",
+        "Цена",
+        "Единица",
+        "Фасовка",
+        "Мин. партия",
+        "Телефон",
+        "Сайт"
+      ],
+      [
+        "ООО «Ёлка»",
+        "Мука пшеничная",
+        "Мука",
+        "Пермь",
+        "1 250,50",
+        "мешок",
+        "мешок 50 кг",
+        "0,5 т",
+        "8 (999) 000-00-00",
+        "https://price.example/"
+      ],
+      [
+        "ООО «Ёлка»",
+        "Мука ржаная",
+        "Мука",
+        "Казань",
+        "31 500",
+        "т",
+        "",
+        "1",
+        "",
+        ""
+      ],
+      [
+        "",
+        "Уценка",
+        "Мука",
+        "",
+        "50",
+        "кг",
+        "",
+        "",
+        "",
+        ""
+      ],
+      [
+        "Мельница № 2",
+        "Мука рисовая",
+        "Мука",
+        "",
+        "58",
+        "кг",
+        "",
+        "0,1",
+        "",
+        ""
+      ],
+      [
+        "ооо «Елка»",
+        "мука пшеничная",
+        "Мука",
+        "Пермь",
+        "999",
+        "упак.",
+        "50",
+        "",
+        "",
+        ""
+      ]
+    ],
+    "edits": [
+      {
+        "row": 5,
+        "column": 0,
+        "original": ""
+      }
+    ]
+  },
+  "added": {
+    "items": [
+      {
+        "row": 2,
+        "company": "ООО «Ёлка»",
+        "product": "Мука пшеничная",
+        "price": 1250.5,
+        "unit": "упаковка",
+        "status": "added",
+        "reason": "Новая позиция."
+      },
+      {
+        "row": 3,
+        "company": "ООО «Ёлка»",
+        "product": "Мука ржаная",
+        "price": 31500,
+        "unit": "т",
+        "status": "added",
+        "reason": "Новая позиция."
+      },
+      {
+        "row": 4,
+        "company": "",
+        "product": "Уценка",
+        "price": "50",
+        "unit": "кг",
+        "status": "invalid",
+        "reason": "Пустое обязательное поле «Поставщик».",
+        "field": "company"
+      },
+      {
+        "row": 5,
+        "company": "Мельница № 2",
+        "product": "Мука рисовая",
+        "price": 58,
+        "unit": "кг",
+        "status": "added",
+        "reason": "Новая позиция."
+      },
+      {
+        "row": 6,
+        "company": "ооо «Елка»",
+        "product": "мука пшеничная",
+        "price": "999",
+        "unit": "упак.",
+        "status": "invalid",
+        "reason": "Повтор позиции в этом листе. Использована первая корректная строка."
+      }
+    ],
+    "counts": {
+      "added": 3,
+      "updated": 0,
+      "unchanged": 0,
+      "invalid": 2
+    }
+  },
+  "repeated": {
+    "items": [
+      {
+        "row": 2,
+        "company": "ООО «Ёлка»",
+        "product": "Мука пшеничная",
+        "price": 1250.5,
+        "unit": "упаковка",
+        "status": "unchanged",
+        "reason": "Позиция уже сохранена."
+      },
+      {
+        "row": 3,
+        "company": "ООО «Ёлка»",
+        "product": "Мука ржаная",
+        "price": 31500,
+        "unit": "т",
+        "status": "unchanged",
+        "reason": "Позиция уже сохранена."
+      },
+      {
+        "row": 4,
+        "company": "",
+        "product": "Уценка",
+        "price": "50",
+        "unit": "кг",
+        "status": "invalid",
+        "reason": "Пустое обязательное поле «Поставщик».",
+        "field": "company"
+      },
+      {
+        "row": 5,
+        "company": "Мельница № 2",
+        "product": "Мука рисовая",
+        "price": 58,
+        "unit": "кг",
+        "status": "unchanged",
+        "reason": "Позиция уже сохранена."
+      },
+      {
+        "row": 6,
+        "company": "ооо «Елка»",
+        "product": "мука пшеничная",
+        "price": "999",
+        "unit": "упак.",
+        "status": "invalid",
+        "reason": "Повтор позиции в этом листе. Использована первая корректная строка."
+      }
+    ],
+    "counts": {
+      "added": 0,
+      "updated": 0,
+      "unchanged": 3,
+      "invalid": 2
+    }
+  },
+  "catalog": {
+    "suppliers": [
+      {
+        "name": "Бавлинский мукомольный комбинат",
+        "categories": [
+          "Пшеничная мука"
+        ],
+        "deliveryCities": [],
+        "deliveryNationwide": true,
+        "minTonnes": 1,
+        "region": "Бавлы, Республика Татарстан",
+        "products": [
+          "Мука пшеничная высшего сорта",
+          "Мука пшеничная первого сорта"
+        ],
+        "delivery": "От 1 т. Комбинат указывает поставки по России, в том числе в радиусе 300 км от Бавлов.",
+        "phone": "+7 (962) 563-01-57",
+        "phoneHref": "tel:+79625630157",
+        "email": "manager@bavly-muka.ru",
+        "source": "https://bavly-muka.ru/",
+        "sourceLabel": "Сайт комбината",
+        "baseSupplier": {
+          "name": "Бавлинский мукомольный комбинат",
+          "categories": [
+            "Пшеничная мука"
+          ],
+          "deliveryCities": [],
+          "deliveryNationwide": true,
+          "minTonnes": 1,
+          "region": "Бавлы, Республика Татарстан",
+          "products": [
+            "Мука пшеничная высшего сорта",
+            "Мука пшеничная первого сорта"
+          ],
+          "delivery": "От 1 т. Комбинат указывает поставки по России, в том числе в радиусе 300 км от Бавлов.",
+          "phone": "+7 (962) 563-01-57",
+          "phoneHref": "tel:+79625630157",
+          "email": "manager@bavly-muka.ru",
+          "source": "https://bavly-muka.ru/",
+          "sourceLabel": "Сайт комбината"
+        },
+        "offers": []
+      },
+      {
+        "name": "Торговый дом Шихобалова",
+        "categories": [
+          "Пшеничная мука"
+        ],
+        "deliveryCities": [
+          "Тольятти",
+          "Казань",
+          "Уфа",
+          "Москва",
+          "Екатеринбург",
+          "Санкт-Петербург"
+        ],
+        "deliveryNationwide": true,
+        "minTonnes": 20,
+        "region": "Самара, Самарская область",
+        "products": [
+          "Мука пшеничная высшего сорта",
+          "Мука пшеничная первого сорта"
+        ],
+        "delivery": "От 20 т. Самовывоз в Самаре. Среди направлений доставки — Казань, Уфа и Екатеринбург.",
+        "phone": "+7 (927) 761-99-28",
+        "phoneHref": "tel:+79277619928",
+        "email": "sales@dov-muka.ru",
+        "source": "https://dov-muka.ru/",
+        "sourceLabel": "Сайт торгового дома",
+        "baseSupplier": {
+          "name": "Торговый дом Шихобалова",
+          "categories": [
+            "Пшеничная мука"
+          ],
+          "deliveryCities": [
+            "Тольятти",
+            "Казань",
+            "Уфа",
+            "Москва",
+            "Екатеринбург",
+            "Санкт-Петербург"
+          ],
+          "deliveryNationwide": true,
+          "minTonnes": 20,
+          "region": "Самара, Самарская область",
+          "products": [
+            "Мука пшеничная высшего сорта",
+            "Мука пшеничная первого сорта"
+          ],
+          "delivery": "От 20 т. Самовывоз в Самаре. Среди направлений доставки — Казань, Уфа и Екатеринбург.",
+          "phone": "+7 (927) 761-99-28",
+          "phoneHref": "tel:+79277619928",
+          "email": "sales@dov-muka.ru",
+          "source": "https://dov-muka.ru/",
+          "sourceLabel": "Сайт торгового дома"
+        },
+        "offers": []
+      },
+      {
+        "name": "ВКХП «Мукомол»",
+        "categories": [
+          "Пшеничная мука",
+          "Ржаная мука",
+          "Мука"
+        ],
+        "deliveryCities": [],
+        "deliveryNationwide": false,
+        "minTonnes": null,
+        "region": "Владимир, Владимирская область",
+        "products": [
+          "Мука пшеничная",
+          "Мука ржаная обдирная",
+          "Мука тестовая"
+        ],
+        "delivery": "Среди клиентов — предприятия Владимирской области. Минимальную партию и доставку в ваш город уточните в отделе продаж.",
+        "phone": "+7 (4922) 32-08-50",
+        "phoneHref": "tel:+74922320850",
+        "email": "",
+        "source": "https://mukomol.com/b2b/",
+        "sourceLabel": "Раздел для оптовых клиентов",
+        "baseSupplier": {
+          "name": "ВКХП «Мукомол»",
+          "categories": [
+            "Пшеничная мука",
+            "Ржаная мука"
+          ],
+          "deliveryCities": [],
+          "deliveryNationwide": false,
+          "minTonnes": null,
+          "region": "Владимир, Владимирская область",
+          "products": [
+            "Мука пшеничная",
+            "Мука ржаная обдирная"
+          ],
+          "delivery": "Среди клиентов — предприятия Владимирской области. Минимальную партию и доставку в ваш город уточните в отделе продаж.",
+          "phone": "+7 (4922) 32-08-50",
+          "phoneHref": "tel:+74922320850",
+          "email": "",
+          "source": "https://mukomol.com/b2b/",
+          "sourceLabel": "Раздел для оптовых клиентов"
+        },
+        "offers": [
+          {
+            "company": "ВКХП «Мукомол»",
+            "product": "Мука тестовая",
+            "category": "Мука",
+            "city": "",
+            "price": 32,
+            "unit": "кг",
+            "packKg": null,
+            "minTonnes": null,
+            "phone": "",
+            "phoneHref": "",
+            "url": "https://mukomol.com/qa",
+            "pricePerKg": 32,
+            "originType": "site",
+            "sourceUrl": "https://mukomol.com/qa",
+            "evidence": "Мука тестовая 32 ₽/кг",
+            "mode": "rules",
+            "demo": false,
+            "companySourceUrl": "https://mukomol.com/",
+            "importedAt": "2026-11-23T11:56:21.739Z"
+          }
+        ]
+      },
+      {
+        "name": "ООО «Ёлка»",
+        "region": "Уточнить",
+        "delivery": "Условия указаны в предложениях поставщика.",
+        "products": [
+          "Мука пшеничная",
+          "Мука ржаная"
+        ],
+        "categories": [
+          "Мука"
+        ],
+        "deliveryCities": [
+          "Пермь",
+          "Казань"
+        ],
+        "deliveryNationwide": false,
+        "minTonnes": null,
+        "phone": "8 (999) 000-00-00",
+        "phoneHref": "tel:+79990000000",
+        "email": "",
+        "source": "https://price.example/",
+        "sourceLabel": "Сайт из прайса",
+        "baseSupplier": null,
+        "offers": [
+          {
+            "company": "ООО «Ёлка»",
+            "product": "Мука пшеничная",
+            "category": "Мука",
+            "city": "Пермь",
+            "price": 1250.5,
+            "unit": "упаковка",
+            "packKg": 50,
+            "minTonnes": 0.5,
+            "phone": "8 (999) 000-00-00",
+            "phoneHref": "tel:+79990000000",
+            "url": "https://price.example/",
+            "pricePerKg": 25.01,
+            "filename": "Прайс.xlsx",
+            "sheet": "Опт-1",
+            "row": 2,
+            "cells": {
+              "company": "A2",
+              "product": "B2",
+              "category": "C2",
+              "price": "E2",
+              "unit": "F2",
+              "packKg": "G2",
+              "minTonnes": "H2",
+              "city": "D2",
+              "phone": "I2",
+              "url": "J2"
+            },
+            "importedAt": "2026-11-23T11:56:21.730Z"
+          },
+          {
+            "company": "ООО «Ёлка»",
+            "product": "Мука ржаная",
+            "category": "Мука",
+            "city": "Казань",
+            "price": 31500,
+            "unit": "т",
+            "packKg": null,
+            "minTonnes": 1,
+            "phone": "",
+            "phoneHref": "",
+            "url": "",
+            "pricePerKg": 31.5,
+            "filename": "Прайс.xlsx",
+            "sheet": "Опт-1",
+            "row": 3,
+            "cells": {
+              "company": "A3",
+              "product": "B3",
+              "category": "C3",
+              "price": "E3",
+              "unit": "F3",
+              "packKg": "G3",
+              "minTonnes": "H3",
+              "city": "D3",
+              "phone": "I3",
+              "url": "J3"
+            },
+            "importedAt": "2026-11-23T11:56:21.730Z"
+          }
+        ]
+      },
+      {
+        "name": "Мельница № 2",
+        "region": "Уточнить",
+        "delivery": "Условия указаны в предложениях поставщика.",
+        "products": [
+          "Мука рисовая"
+        ],
+        "categories": [
+          "Мука"
+        ],
+        "deliveryCities": [],
+        "deliveryNationwide": false,
+        "minTonnes": null,
+        "phone": "",
+        "phoneHref": "",
+        "email": "",
+        "source": "",
+        "sourceLabel": "",
+        "baseSupplier": null,
+        "offers": [
+          {
+            "company": "Мельница № 2",
+            "product": "Мука рисовая",
+            "category": "Мука",
+            "city": "",
+            "price": 58,
+            "unit": "кг",
+            "packKg": null,
+            "minTonnes": 0.1,
+            "phone": "",
+            "phoneHref": "",
+            "url": "",
+            "pricePerKg": 58,
+            "filename": "Прайс.xlsx",
+            "sheet": "Опт-1",
+            "row": 5,
+            "cells": {
+              "company": "A5",
+              "product": "B5",
+              "category": "C5",
+              "price": "E5",
+              "unit": "F5",
+              "packKg": "G5",
+              "minTonnes": "H5",
+              "city": "D5",
+              "phone": "I5",
+              "url": "J5"
+            },
+            "corrections": {
+              "company": ""
+            },
+            "importedAt": "2026-11-23T11:56:21.730Z"
+          }
+        ]
+      }
+    ]
+  },
+  "history": {
+    "items": [
+      {
+        "url": "https://weather.example/",
+        "mode": "rules",
+        "status": "skipped",
+        "reason": "Учебная страница погоды",
+        "company": "",
+        "count": 0,
+        "at": "2026-11-23T11:56:21.756Z"
+      },
+      {
+        "url": "https://mukomol.com/qa",
+        "mode": "rules",
+        "status": "added",
+        "reason": "Предложений добавлено: 1, обновлено: 0, без изменений: 0.",
+        "company": "ВКХП «Мукомол»",
+        "count": 1,
+        "at": "2026-11-23T11:56:21.745Z"
+      }
+    ]
+  }
+}
