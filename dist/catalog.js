@@ -41,7 +41,7 @@ function webLink(url, label) {
   } catch { return null; }
 }
 
-function createOffer(offer) {
+function createOffer(supplier, offer) {
   const block = element("div", "offer");
   block.append(element("h5", "", offer.product));
   const price = Number.isFinite(offer.price) ? formatMoney.format(offer.price) + " ₽ / " + offer.unit : "Цена по запросу";
@@ -81,6 +81,7 @@ function createOffer(offer) {
   if (offer.phone && /^tel:\+?[\d -]+$/i.test(offer.phoneHref ?? "")) {
     block.append(createLink(offer.phoneHref, offer.phone, "contact-link"));
   } else if (offer.phone) block.append(element("span", "", offer.phone));
+  block.append(comparison.button(comparison.imported(supplier, offer)));
   return block;
 }
 
@@ -92,7 +93,11 @@ function createCard({ supplier, reasons, offers, showBase }) {
     const details = element("dl", "details");
     addDetail(details, "Регион производителя", base.region);
     const products = element("ul", "products");
-    for (const product of base.products) products.append(element("li", "", product));
+    for (const product of base.products) {
+      const item = element("li", "", product);
+      item.append(comparison.button(comparison.seed(supplier, product)));
+      products.append(item);
+    }
     addDetail(details, "Ассортимент", products);
     addDetail(details, "География поставок", base.delivery);
     card.append(details);
@@ -102,7 +107,7 @@ function createCard({ supplier, reasons, offers, showBase }) {
     const hasSite = offers.some(offer => offer.originType === "site");
     const hasFile = offers.some(offer => offer.originType !== "site");
     list.append(element("h4", "", hasSite ? (hasFile ? "Предложения из файлов и сайтов" : "С сайта поставщика") : "Из прайс-листов"));
-    for (const offer of offers) list.append(createOffer(offer));
+    for (const offer of offers) list.append(createOffer(supplier, offer));
     card.append(list);
   }
   const explanation = element("ul", "reasons");
@@ -155,6 +160,7 @@ function renderResults() {
   const rawVolume = volumeInput.value.trim();
   const volume = rawVolume ? Number(rawVolume.replace(",", ".")) : null;
   const invalid = Boolean(rawVolume) && (!/^\d*(?:[.,]\d+)?$/.test(rawVolume) || !Number.isFinite(volume) || volume <= 0);
+  comparison.updateRequest(city, volume, invalid);
   volumeError.hidden = !invalid;
   volumeInput.setAttribute("aria-invalid", String(invalid));
   if (invalid) volumeInput.setAttribute("aria-describedby", volumeError.id);
@@ -184,6 +190,7 @@ function renderResults() {
 
 function updateCatalogue(records) {
   suppliersList = records;
+  comparison.refreshSelection(records);
   const selectedCategory = categoryInput.value;
   categoryInput.replaceChildren(new Option("Все категории", ""));
   for (const category of [...new Set(suppliersList.flatMap(s => s.categories ?? []))].sort()) {
@@ -199,6 +206,7 @@ function updateCatalogue(records) {
   renderResults();
 }
 
+comparison.init();
 if (!Array.isArray(suppliersList)) {
   directory.append(element("p", "empty", "Не удалось загрузить каталог. Проверьте, что файл suppliers.js находится рядом с index.html."));
 } else {

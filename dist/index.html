@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="styles.css">
   <script src="suppliers.js" defer></script>
   <script src="catalog-search.js" defer></script>
+  <script src="comparison.js" defer></script>
   <script src="catalog.js" defer></script>
   <script src="import.js" defer></script>
   <script src="site-import.js" defer></script>
@@ -30,6 +31,10 @@
     </section>
     <section class="directory" id="directory" tabindex="-1" aria-labelledby="directory-title">
       <div class="section-heading"><h2 id="directory-title">Каталог</h2><span class="count" id="count" hidden></span></div>
+      <section id="saved-choice" class="saved-choice" aria-labelledby="saved-choice-title" hidden>
+        <h3 id="saved-choice-title">Сохранённый выбор</h3>
+        <div id="saved-choice-content"></div>
+      </section>
       <details class="import-panel" id="import-panel">
         <summary><span>Импорт прайс-листа</span><span class="format-note">CSV / XLSX</span></summary>
         <div class="import-body">
@@ -100,7 +105,7 @@
         <div class="filter-fields">
           <label for="query">Поиск<input id="query" type="search" placeholder="Товар или поставщик"></label>
           <label for="category">Категория<select id="category"><option value="">Все категории</option></select></label>
-          <label for="city">Город доставки в России<input id="city" type="text" list="cities" placeholder="Все города"><datalist id="cities"></datalist></label>
+          <label for="city">Город доставки в России<input id="city" type="text" list="cities" maxlength="250" placeholder="Все города"><datalist id="cities"></datalist></label>
           <label for="volume">Объём заказа, т<input id="volume" inputmode="decimal" type="text" placeholder="Например, 2,5"></label>
         </div>
         <p id="volume-error" class="input-error" hidden>Введите объём больше нуля в тоннах, например 2,5.</p>
@@ -115,6 +120,20 @@
       <span id="results-status" class="sr-only" role="status"></span>
       <noscript><p>Для отображения карточек включите JavaScript в браузере.</p></noscript>
       <div class="directory-grid" id="cards"></div>
+      <div class="compare-tray" id="comparison-tray" hidden><a id="comparison-jump" href="#comparison-panel">Перейти к сравнению</a></div>
+      <section class="comparison" id="comparison-panel" aria-labelledby="comparison-title" tabindex="-1" hidden>
+        <div class="section-heading"><h2 id="comparison-title">Сравнение предложений</h2><span class="count" id="comparison-count"></span></div>
+        <p id="comparison-hint"></p>
+        <p class="compare-scroll-hint">Прокрутите таблицу вбок, чтобы увидеть все предложения.</p>
+        <div class="compare-scroll" role="region" aria-label="Сравнительная таблица" tabindex="0"><table id="comparison-table"></table></div>
+        <form id="choice-form">
+          <label for="comparison-select">Предложение для связи<select id="comparison-select" required></select></label>
+          <label for="choice-note">Заметка о выборе<textarea id="choice-note" rows="2" maxlength="2000" placeholder="Что устроило и что уточнить у поставщика"></textarea></label>
+          <button type="submit" class="primary-action" id="choice-save">Сохранить выбор</button>
+        </form>
+        <p id="choice-local" hidden>Для сохранения выбора откройте приложение через локальный сервер.</p>
+      </section>
+      <p id="choice-status" role="status"></p>
     </section>
   </main>
 </body>

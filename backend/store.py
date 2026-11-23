@@ -275,6 +275,8 @@ class Store:
             CREATE TABLE IF NOT EXISTS site_attempts (
                 id INTEGER PRIMARY KEY, url TEXT NOT NULL, mode TEXT NOT NULL, status TEXT NOT NULL,
                 reason TEXT NOT NULL, company TEXT NOT NULL, count INTEGER NOT NULL, at TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS buyer_choice (
+                id INTEGER PRIMARY KEY CHECK (id = 1), snapshot TEXT NOT NULL);
         """)
 
     @contextmanager
@@ -306,6 +308,21 @@ class Store:
                             (str(url), str(mode), result["status"], result.get("reason") or "",
                              result.get("company") or "", count if type(count) is int else 0, now()))
             self.db.execute("DELETE FROM site_attempts WHERE id NOT IN (SELECT id FROM site_attempts ORDER BY id DESC LIMIT 30)")
+
+    def choice(self):
+        with self.lock:
+            row = self.db.execute("SELECT snapshot FROM buyer_choice WHERE id = 1").fetchone()
+        return json.loads(row["snapshot"]) if row else None
+
+    def save_choice(self, choice):
+        with self.transaction(True):
+            snapshot = {**choice, "savedAt": now()}
+            self.db.execute(
+                "INSERT INTO buyer_choice (id, snapshot) VALUES (1, ?) "
+                "ON CONFLICT(id) DO UPDATE SET snapshot = excluded.snapshot",
+                (json.dumps(snapshot, allow_nan=False),),
+            )
+        return snapshot
 
     def site_history(self):
         with self.lock:

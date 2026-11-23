@@ -9,7 +9,7 @@ from typing import Literal
 
 from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
-from pydantic import BaseModel, Field, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from starlette.exceptions import HTTPException
 
 from .prices import read_price
@@ -50,6 +50,25 @@ class ApiError(Exception):
 class SiteImport(BaseModel):
     url: str = Field(max_length=2048)
     mode: Literal["rules", "openai", "ollama"]
+
+
+class Choice(BaseModel):
+    """Snapshot of the offer and order conditions the buyer saw when choosing it."""
+
+    model_config = ConfigDict(strict=True, extra="forbid", str_strip_whitespace=True, allow_inf_nan=False)
+    supplier: str = Field(min_length=1, max_length=250)
+    product: str = Field(min_length=1, max_length=250)
+    source: str = Field(max_length=3000)
+    packKg: float | None = Field(gt=0)
+    pricePerKg: float | None = Field(ge=0)
+    price: float | None = Field(default=None, ge=0)
+    unit: Literal["", "кг", "т", "упаковка"] = ""
+    minTonnes: float | None = Field(ge=0)
+    delivery: str = Field(max_length=3000)
+    phone: str = Field(max_length=250)
+    city: str = Field(max_length=250)
+    volume: float | None = Field(gt=0)
+    note: str = Field(max_length=2000)
 
 
 @app.exception_handler(ApiError)
@@ -104,6 +123,21 @@ async def read_json(request, limit, mime_error, json_error):
 @app.get("/api/catalog")
 async def catalog():
     return {"suppliers": await to_thread(app.state.store.catalog)}
+
+
+@app.get("/api/choice")
+async def get_choice():
+    return {"choice": await to_thread(app.state.store.choice)}
+
+
+@app.post("/api/choice")
+async def save_choice(request: Request):
+    data = await read_json(request, 64 * 1024, "Ожидался выбор в JSON.", "Некорректные данные выбора.")
+    try:
+        choice = Choice.model_validate(data)
+    except ValidationError as error:
+        raise ApiError(400, "Проверьте выбранное предложение и заметку (до 2000 символов).") from error
+    return {"choice": await to_thread(app.state.store.save_choice, choice.model_dump(exclude_unset=True))}
 
 
 @app.post("/api/read")
