@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Поставщики муки — Мукосвод</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="suppliers.js" defer></script>
+  <script src="catalog.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#directory">К списку поставщиков</a>
+  <header class="masthead">
+    <div class="container masthead-inner">
+      <span class="brand"><i class="brand-mark" aria-hidden="true">м</i>Мукосвод</span>
+      <span class="masthead-label">Справочник закупщика</span>
+    </div>
+  </header>
+  <main class="container">
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-copy">
+        <h1 id="page-title">Поставщики муки</h1>
+        <p>Ассортимент, география поставок и прямые контакты производителей.</p>
+      </div>
+      <div class="field-art" aria-hidden="true"></div>
+    </section>
+    <section class="directory" id="directory" tabindex="-1" aria-labelledby="directory-title">
+      <div class="section-heading"><h2 id="directory-title">Каталог</h2><span class="count" id="count" hidden></span></div>
+      <noscript><p>Для отображения карточек включите JavaScript в браузере.</p></noscript>
+      <div class="directory-grid" id="cards"></div>
+    </section>
+  </main>
+</body>
+</html>
