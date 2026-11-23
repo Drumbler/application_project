@@ -59,6 +59,13 @@ h2 { font-size: clamp(1.5rem, 2vw, 1.95rem); line-height: 1.2; letter-spacing: -
 .mapping-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: .8rem 1rem; margin: 1rem 0; }
 .mapping-grid label { display: grid; gap: .3rem; font-weight: 550; color: var(--ink); }
 .mapping-grid select { width: 100%; font-weight: 400; }
+.mapping-grid[hidden] { display: none; }
+.mapping-status { padding: .75rem .9rem; margin-top: .65rem; background: #eff5ec; border-radius: .45rem; overflow-wrap: anywhere; }
+.mapping-status p { margin: .25rem 0 0; }
+.mapping-status:has(#mapping-unmatched:not([hidden])), .mapping-status:has(#mapping-problems:not([hidden])) { background: #faf3e4; }
+.mapping-link { border: 0; background: transparent; padding: .55rem 0; font: inherit; font-weight: 550; color: var(--pine); cursor: pointer; text-decoration: underline; text-underline-offset: .2em; }
+.mapping-grid select[aria-invalid=true] { outline: 2px solid #8f2b1b; }
+.import-panel .sample-details summary { padding: .5rem 0; font-weight: 500; }
 .table-wrap { overflow: auto; max-height: 28rem; margin: .75rem 0; border: 1px solid var(--line); border-radius: .5rem; }
 .table-wrap table { border-collapse: collapse; width: 100%; color: var(--ink); font-size: .94rem; }
 .table-wrap th, .table-wrap td { padding: .5rem .75rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); min-width: 5rem; overflow-wrap: anywhere; }

@@ -8,6 +8,9 @@
   const sheetInput = byId("import-sheet");
   const config = byId("import-config");
   const mappingBox = byId("import-mapping");
+  const unresolvedBox = byId("mapping-unresolved");
+  const settings = byId("mapping-settings");
+  const toggle = byId("mapping-toggle");
   const preview = byId("import-preview");
   const confirm = byId("confirm-import");
   const message = byId("import-status");
@@ -23,6 +26,9 @@
     ["phone", "Телефон", ["телефон", "контактный телефон", "тел"]],
     ["url", "Сайт", ["сайт", "ссылка", "источник", "сайт поставщика", "url"]]
   ];
+  const requiredKeys = ["company", "product", "category"];
+  const titles = new Map(fields.map(([key, title]) => [key, title]));
+  let columns = [];
   let workbook = null;
   let page = 0;
   let inspected = null;
@@ -68,29 +74,97 @@
     return tableNode;
   }
   function sheet() { return workbook.sheets[Number(sheetInput.value)]; }
+  function setSettings(open) {
+    settings.hidden = !open;
+    toggle.setAttribute("aria-expanded", String(open));
+  }
+
+  function assignColumns(onLoad = false) {
+    invalidatePreview();
+    const mapping = {};
+    const conflicts = new Set();
+    let skipped = 0;
+    for (const column of columns) {
+      const field = column.select.value;
+      if (!field) continue;
+      if (field === "skip") skipped++;
+      else if (field in mapping) conflicts.add(field);
+      else mapping[field] = column.index;
+    }
+    const unresolved = columns.filter(column => !column.select.value || conflicts.has(column.select.value));
+    const wasFocused = document.activeElement;
+    for (const column of columns) {
+      const conflict = conflicts.has(column.select.value);
+      column.select.setAttribute("aria-invalid", String(conflict));
+      const parent = !column.select.value || conflict ? unresolvedBox : mappingBox;
+      if (column.label.parentElement !== parent) {
+        const after = [...parent.children].find(label => Number(label.dataset.index) > column.index);
+        parent.insertBefore(column.label, after ?? null);
+      }
+    }
+    unresolvedBox.hidden = !unresolvedBox.children.length;
+    if (onLoad) setSettings(false);
+    if (!onLoad && columns.some(col => col.select === wasFocused) && document.activeElement !== wasFocused) {
+      if (wasFocused.closest("[hidden]")) (unresolvedBox.querySelector("select") ?? toggle).focus();
+      else wasFocused.focus();
+    }
+    const mapped = columns.length - unresolved.length - skipped;
+    const summary = byId("mapping-summary");
+    summary.textContent = unresolved.length
+      ? `Не распознано: ${unresolved.length} из ${columns.length}`
+      : `Распознано ${mapped} из ${columns.length}`;
+    if (skipped) summary.textContent += ` · Пропущено: ${skipped}`;
+    const names = byId("mapping-unmatched");
+    names.hidden = !unresolved.length;
+    names.textContent = unresolved.map(col => col.labelText).join(", ");
+    const issues = [];
+    const missing = requiredKeys.filter(key => !(key in mapping)).map(key => titles.get(key));
+    if (missing.length) issues.push("Укажите обязательные поля: " + missing.join(", ") + ".");
+    if (conflicts.size) issues.push("Несколько колонок назначены одному полю: " + [...conflicts].map(key => titles.get(key)).join(", ") + ".");
+    const problems = byId("mapping-problems");
+    problems.textContent = issues.join(" ");
+    problems.hidden = !issues.length;
+    const noData = sheet().rows.length <= 1;
+    byId("preview-import").disabled = noData || !!issues.length;
+    if (noData) announce("На этом листе нет строк данных.", true);
+    else if (issues.length) announce("");
+    else inspect();
+  }
+
   function renderSheet() {
     invalidatePreview();
     const { rows } = sheet();
     const headers = rows[0] ?? [];
-    const columnNames = headers.map((header, index) => String(header || "Колонка " + (index + 1)));
+    const width = rows.reduce((max, row) => Math.max(max, row.length), 0);
+    const columnNames = Array.from({ length: width }, (_, index) => {
+      const header = headers[index];
+      return String(header?.error ?? header ?? "").trim() || "Без названия";
+    });
     byId("import-sample").replaceChildren(table(columnNames, rows.slice(1, 4)));
     mappingBox.replaceChildren();
-    for (const [key, title, aliases] of fields) {
-      const required = ["company", "product", "category"].includes(key);
-      const label = element("label", "", title + (required ? " *" : ""));
+    unresolvedBox.replaceChildren();
+    const guesses = columnNames.map(name =>
+      fields.find(([key, , aliases]) => [key, ...aliases].some(alias => word(alias) === word(name)))?.[0]
+    );
+    const counts = new Map();
+    for (const key of guesses) if (key) counts.set(key, (counts.get(key) || 0) + 1);
+    columns = columnNames.map((name, index) => {
+      const labelText = name + " (колонка " + (index + 1) + ")";
+      const label = element("label", "", labelText);
+      label.dataset.index = String(index);
       const select = element("select");
-      select.dataset.field = key;
-      select.append(new Option("Пропустить", ""));
-      columnNames.forEach((name, index) => select.add(new Option(name + " (" + (index + 1) + ")", String(index))));
-      const guess = headers.findIndex(name => [word(key), ...aliases.map(word)].includes(word(name)));
-      if (guess >= 0) select.value = String(guess);
-      select.addEventListener("change", () => { invalidatePreview(); announce(""); });
+      select.dataset.column = String(index);
+      select.add(new Option("Выберите поле", ""));
+      select.add(new Option("Пропустить", "skip"));
+      for (const [key, title] of fields) select.add(new Option(title, key));
+      const guess = guesses[index];
+      if (guess && counts.get(guess) === 1) select.value = guess;
+      select.addEventListener("change", () => assignColumns());
       label.append(select);
-      mappingBox.append(label);
-    }
+      return { labelText, index, label, select };
+    });
     config.hidden = false;
-    announce(rows.length > 1 ? "Проверьте сопоставление колонок." : "На этом листе нет строк данных.", rows.length <= 1);
-    byId("preview-import").disabled = rows.length <= 1;
+    assignColumns(true);
   }
   async function loadFile() {
     invalidatePreview();
@@ -115,14 +189,16 @@
   }
   function getPayload() {
     const mapping = {};
-    for (const input of mappingBox.querySelectorAll("select")) {
-      if (input.value !== "") mapping[input.dataset.field] = Number(input.value);
+    for (const { index, select } of columns) {
+      const key = select.value;
+      if (!key || key === "skip") continue;
+      if (key in mapping) throw new Error("Каждое поле каталога можно назначить только одной колонке.");
+      mapping[key] = index;
     }
-    for (const [key, label] of fields.slice(0, 3)) {
-      if (!(key in mapping)) throw new Error("Выберите колонку для поля «" + label + "».");
-    }
-    if (new Set(Object.values(mapping)).size !== Object.keys(mapping).length) throw new Error("Одну колонку можно сопоставить только одному полю.");
-    return { filename: fileInput.files[0].name, sheet: sheet().name, rows: sheet().rows, mapping };
+    if (!requiredKeys.every(key => key in mapping)) throw new Error("Сопоставьте все обязательные поля.");
+    const rows = sheet().rows.slice();
+    rows[0] = Array.from({ length: columns.length }, (_, index) => rows[0][index] ?? "");
+    return { filename: fileInput.files[0].name, sheet: sheet().name, rows, mapping };
   }
   async function send(path, payload) {
     return api(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
@@ -146,6 +222,10 @@
       nav.append(previous, element("span", "", `${page * pageSize + 1}–${Math.min(items.length, (page + 1) * pageSize)} из ${items.length}`), next);
     }
     confirm.disabled = counts.added + counts.updated === 0;
+    const omitted = columns.filter(column => !column.select.value || column.select.value === "skip");
+    const omissions = byId("commit-omissions");
+    omissions.hidden = !omitted.length;
+    omissions.textContent = omitted.length ? "При импорте будут пропущены колонки: " + omitted.map(c => c.labelText).join(", ") + "." : "";
     preview.hidden = false;
   }
   async function inspect() {
@@ -178,6 +258,7 @@
   controls.hidden = false;
   fileInput.addEventListener("change", loadFile);
   sheetInput.addEventListener("change", renderSheet);
+  toggle.addEventListener("click", () => setSettings(settings.hidden));
   byId("preview-import").addEventListener("click", inspect);
   confirm.addEventListener("click", commit);
   refreshCatalogue().catch(error => {
