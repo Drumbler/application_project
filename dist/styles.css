@@ -44,6 +44,34 @@ h2 { font-size: clamp(1.5rem, 2vw, 1.95rem); line-height: 1.2; letter-spacing: -
 .source-row { display: flex; flex-wrap: wrap; gap: .25rem .5rem; align-items: baseline; margin-top: 1.1rem; }
 .source { font-size: .875rem; }
 .empty { grid-column: 1 / -1; }
+.import-panel { margin: 0 0 1rem; border: 1px solid var(--line); border-radius: .9rem; background: white; }
+.import-panel summary { padding: 1.05rem clamp(1.1rem, 2vw, 1.75rem); cursor: pointer; color: var(--pine); font-weight: 650; }
+.format-note { margin-left: .75rem; color: var(--muted); font-size: .875rem; font-weight: 500; }
+.import-body { border-top: 1px solid var(--line); padding: 1.25rem clamp(1.1rem, 2vw, 1.75rem); min-width: 0; }
+.import-body fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.example-link { display: inline-block; margin-bottom: .8rem; }
+.import-body h3 { margin: 1.4rem 0 .5rem; font-size: 1.1rem; }
+.import-body p { margin: .4rem 0; }
+.import-body select { min-width: 0; max-width: 100%; height: 2.7rem; padding: .4rem .6rem; color: var(--ink); background: white; border: 1px solid #a1afa6; border-radius: .4rem; font: inherit; }
+.import-body input[type=file] { font: inherit; max-width: 100%; }
+.import-body input::file-selector-button { background: #e3eedf; border: 1px solid var(--line); border-radius: .4rem; padding: .6rem .9rem; color: var(--pine); cursor: pointer; font: inherit; }
+.field-label { display: block; margin: .7rem 0 .4rem; font-weight: 600; }
+.mapping-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: .8rem 1rem; margin: 1rem 0; }
+.mapping-grid label { display: grid; gap: .3rem; font-weight: 550; color: var(--ink); }
+.mapping-grid select { width: 100%; font-weight: 400; }
+.table-wrap { overflow: auto; max-height: 28rem; margin: .75rem 0; border: 1px solid var(--line); border-radius: .5rem; }
+.table-wrap table { border-collapse: collapse; width: 100%; color: var(--ink); font-size: .94rem; }
+.table-wrap th, .table-wrap td { padding: .5rem .75rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); min-width: 5rem; overflow-wrap: anywhere; }
+.table-wrap th { background: #eaf2e6; }
+.import-actions { display: flex; align-items: center; gap: .7rem; flex-wrap: wrap; }
+.primary-action { padding: .65rem 1.05rem; background: var(--pine); color: #fff; border: 0; border-radius: .45rem; cursor: pointer; font: inherit; font-weight: 550; margin-block: .6rem; }
+.primary-action:disabled, .reset:disabled { opacity: .6; cursor: default; }
+.offers { display: grid; gap: .5rem; margin-block: 1rem; }
+.offers h4 { font-size: .95rem; color: var(--muted); }
+.offer { padding: .8rem; border: 1px solid var(--line); border-radius: .5rem; display: grid; gap: .25rem; }
+.offer h5 { font-size: 1rem; margin: 0; line-height: 1.3; }
+.offer-price { font-weight: 650; }
+.offer-source, .offer-facts { font-size: .875rem; color: var(--muted); }
 .filters { background: white; border: 1px solid var(--line); border-radius: .9rem; padding: clamp(1.1rem, 2vw, 1.75rem); margin-bottom: 1.3rem; }
 .filter-fields { display: grid; grid-template-columns: 1.2fr 1fr 1fr .75fr; gap: 1rem; align-items: end; }
 .filter-fields label { display: grid; gap: .4rem; min-width: 0; }

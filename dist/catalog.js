@@ -22,16 +22,62 @@ function addDetail(list, title, content) {
   list.append(group);
 }
 
-function createCard(supplier, reasons) {
+const formatMoney = new Intl.NumberFormat("ru", { maximumFractionDigits: 6 });
+const formatDate = new Intl.DateTimeFormat("ru", { dateStyle: "short" });
+
+function webLink(url, label) {
+  try {
+    const target = new URL(url);
+    if (!["https:", "http:"].includes(target.protocol)) return null;
+    const link = createLink(target.href, label, "source");
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    return link;
+  } catch { return null; }
+}
+
+function createOffer(offer) {
+  const block = element("div", "offer");
+  block.append(element("h5", "", offer.product));
+  const price = Number.isFinite(offer.price) ? formatMoney.format(offer.price) + " ₽ / " + offer.unit : "Цена по запросу";
+  block.append(element("p", "offer-price", price));
+  const facts = [];
+  if (Number.isFinite(offer.packKg)) facts.push("Фасовка — " + formatMoney.format(offer.packKg) + " кг");
+  if (Number.isFinite(offer.pricePerKg) && offer.unit !== "кг") facts.push(formatMoney.format(offer.pricePerKg) + " ₽/кг");
+  if (Number.isFinite(offer.minTonnes)) facts.push("Заказ от " + formatMoney.format(offer.minTonnes) + " т");
+  if (offer.city) facts.push("Доставка — " + offer.city);
+  if (facts.length) block.append(element("p", "offer-facts", facts.join(" · ")));
+  const date = new Date(offer.importedAt);
+  const source = [offer.filename, offer.sheet, "строка " + offer.row];
+  if (Number.isFinite(date.getTime())) source.push("импорт " + formatDate.format(date));
+  block.append(element("p", "offer-source", source.join(" · ")));
+  const link = webLink(offer.url, "Сайт из прайс-листа");
+  if (link) block.append(link);
+  if (offer.phone && /^tel:\+?[\d -]+$/i.test(offer.phoneHref ?? "")) {
+    block.append(createLink(offer.phoneHref, offer.phone, "contact-link"));
+  } else if (offer.phone) block.append(element("span", "", offer.phone));
+  return block;
+}
+
+function createCard({ supplier, reasons, offers, showBase }) {
   const card = element("article", "card");
   card.append(element("h3", "supplier-name", supplier.name));
-  const details = element("dl", "details");
-  addDetail(details, "Регион производителя", supplier.region);
-  const products = element("ul", "products");
-  for (const product of supplier.products) products.append(element("li", "", product));
-  addDetail(details, "Ассортимент", products);
-  addDetail(details, "География поставок", supplier.delivery);
-  card.append(details);
+  const base = supplier.baseSupplier ?? supplier;
+  if (showBase) {
+    const details = element("dl", "details");
+    addDetail(details, "Регион производителя", base.region);
+    const products = element("ul", "products");
+    for (const product of base.products) products.append(element("li", "", product));
+    addDetail(details, "Ассортимент", products);
+    addDetail(details, "География поставок", base.delivery);
+    card.append(details);
+  }
+  if (offers.length) {
+    const list = element("section", "offers");
+    list.append(element("h4", "", "Из прайс-листов"));
+    for (const offer of offers) list.append(createOffer(offer));
+    card.append(list);
+  }
   const explanation = element("ul", "reasons");
   explanation.setAttribute("aria-label", "Условия для вашего запроса");
   for (const reason of reasons) explanation.append(element("li", "", reason));
@@ -39,26 +85,27 @@ function createCard(supplier, reasons) {
 
   const contacts = element("div", "contacts");
   contacts.append(element("h4", "contact-title", "Связаться"));
-  if (supplier.phone && supplier.phoneHref) {
-    const href = supplier.phoneHref.startsWith("tel:") ? supplier.phoneHref : "tel:" + supplier.phoneHref;
-    contacts.append(createLink(href, supplier.phone, "contact-link"));
+  const knownSupplier = showBase || Boolean(supplier.baseSupplier);
+  if (knownSupplier && base.phone && base.phoneHref) {
+    const href = base.phoneHref.startsWith("tel:") ? base.phoneHref : "tel:" + base.phoneHref;
+    contacts.append(createLink(href, base.phone, "contact-link"));
   }
-  if (supplier.email) contacts.append(createLink("mailto:" + supplier.email, supplier.email, "contact-link"));
-  card.append(contacts);
+  if (knownSupplier && base.email) contacts.append(createLink("mailto:" + base.email, base.email, "contact-link"));
+  if (contacts.children.length > 1) card.append(contacts);
 
-  const source = createLink(supplier.source, supplier.sourceLabel || "Сайт поставщика", "source");
-  source.target = "_blank";
-  source.rel = "noopener noreferrer";
-  source.setAttribute("aria-label", "Источник сведений о поставщике " + supplier.name + ". " + source.textContent);
-  const sourceRow = element("div", "source-row");
-  sourceRow.append(element("span", "source-prefix", "Источник"), source);
-  card.append(sourceRow);
+  const source = knownSupplier && webLink(base.source, base.sourceLabel || "Сайт поставщика");
+  if (source) {
+    source.setAttribute("aria-label", "Источник сведений о поставщике " + supplier.name + ". " + source.textContent);
+    const sourceRow = element("div", "source-row");
+    sourceRow.append(element("span", "source-prefix", "Источник"), source);
+    card.append(sourceRow);
+  }
   return card;
 }
 
 const directory = document.getElementById("cards");
 const count = document.getElementById("count");
-const suppliersList = globalThis.suppliers;
+let suppliersList = globalThis.suppliers;
 const form = document.getElementById("filters");
 const queryInput = document.getElementById("query");
 const categoryInput = document.getElementById("category");
@@ -97,7 +144,7 @@ function renderResults() {
   });
   setCount(results.length);
   status.textContent = "Найдено поставщиков: " + results.length;
-  for (const { supplier, reasons } of results) directory.append(createCard(supplier, reasons));
+  for (const result of results) directory.append(createCard(result));
   if (!results.length) {
     const empty = element("div", "empty");
     empty.append(element("h3", "", "Поставщики не найдены"));
@@ -108,20 +155,30 @@ function renderResults() {
   }
 }
 
-if (!Array.isArray(suppliersList)) {
-  directory.append(element("p", "empty", "Не удалось загрузить каталог. Проверьте, что файл suppliers.js находится рядом с index.html."));
-} else {
+function updateCatalogue(records) {
+  suppliersList = records;
+  const selectedCategory = categoryInput.value;
+  categoryInput.replaceChildren(new Option("Все категории", ""));
   for (const category of [...new Set(suppliersList.flatMap(s => s.categories ?? []))].sort()) {
     categoryInput.add(new Option(category, category));
   }
   const cities = document.getElementById("cities");
+  cities.replaceChildren();
   for (const city of [...new Set(suppliersList.flatMap(s => s.deliveryCities ?? []))].sort()) {
     cities.append(new Option(city, city));
   }
+  categoryInput.value = selectedCategory;
+  if (categoryInput.selectedIndex < 0) categoryInput.selectedIndex = 0;
+  renderResults();
+}
+
+if (!Array.isArray(suppliersList)) {
+  directory.append(element("p", "empty", "Не удалось загрузить каталог. Проверьте, что файл suppliers.js находится рядом с index.html."));
+} else {
   form.hidden = false;
   form.addEventListener("input", renderResults);
   form.addEventListener("submit", event => event.preventDefault());
   // Нативный сброс применяет исходные значения после события reset.
   form.addEventListener("reset", () => setTimeout(renderResults, 0));
-  renderResults();
+  updateCatalogue(suppliersList);
 }

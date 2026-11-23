@@ -9,6 +9,7 @@
   <script src="suppliers.js" defer></script>
   <script src="catalog-search.js" defer></script>
   <script src="catalog.js" defer></script>
+  <script src="import.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#directory">К списку поставщиков</a>
@@ -28,6 +29,33 @@
     </section>
     <section class="directory" id="directory" tabindex="-1" aria-labelledby="directory-title">
       <div class="section-heading"><h2 id="directory-title">Каталог</h2><span class="count" id="count" hidden></span></div>
+      <details class="import-panel" id="import-panel">
+        <summary><span>Импорт прайс-листа</span><span class="format-note">CSV / XLSX</span></summary>
+        <div class="import-body">
+          <a class="example-link" href="example-price.csv" download>Скачать пример прайс-листа CSV</a>
+          <p id="import-local">Для импорта откройте терминал в папке проекта, выполните <code>npm start</code> и откройте локальный адрес из терминала.</p>
+          <fieldset id="import-controls" hidden>
+            <legend class="sr-only">Подготовка и импорт прайс-листа</legend>
+            <label class="field-label" for="import-file">Прайс-лист поставщика</label>
+            <input type="file" id="import-file" accept=".csv,.xlsx">
+            <div id="import-config" hidden>
+              <label class="field-label" for="import-sheet">Лист с данными</label><select id="import-sheet"></select>
+              <h3>Образец файла</h3><div class="table-wrap" id="import-sample"></div>
+              <h3>Колонки прайс-листа</h3>
+              <p>Проверьте соответствия. Обязательные поля отмечены звёздочкой. Для цены укажите единицу измерения из файла.</p>
+              <div class="mapping-grid" id="import-mapping"></div>
+              <button type="button" id="preview-import" class="primary-action">Проверить строки</button>
+            </div>
+            <div id="import-preview" hidden>
+              <h3>Результат проверки</h3><p id="import-summary"></p>
+              <div class="table-wrap" id="import-results"></div>
+              <div id="import-pages" class="import-actions"></div>
+              <button type="button" id="confirm-import" class="primary-action">Импортировать изменения</button>
+            </div>
+          </fieldset>
+          <p role="status" id="import-status"></p>
+        </div>
+      </details>
       <form id="filters" class="filters" aria-label="Поиск и фильтры" hidden>
         <div class="filter-fields">
           <label for="query">Поиск<input id="query" type="search" placeholder="Товар или поставщик"></label>

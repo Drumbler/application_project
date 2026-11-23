@@ -1,0 +1,16 @@
+{
+  "name": "mukosvod",
+  "version": "0.3.0",
+  "private": true,
+  "description": "Локальный каталог поставщиков и импорт прайсов",
+  "engines": { "node": ">=22.12.0" },
+  "scripts": {
+    "start": "node --experimental-sqlite server.cjs",
+    "test": "node --experimental-sqlite --test"
+  },
+  "dependencies": {
+    "csv-parse": "6.1.0",
+    "exceljs": "4.4.0",
+    "unzipper": "0.10.14"
+  }
+}

@@ -35,22 +35,40 @@ const catalogSearch = (() => {
     const { query = "", category = "", city = "", volume = null, includeUnknown = false, sort = "recommended" } = filters;
     const tokens = normalized(query).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
     const results = [];
+    const compareFit = (a, b) => a.fitRank - b.fitRank || a.deliveryRank - b.deliveryRank;
+    const compareMinimum = (a, b) => (a.minimum ?? Infinity) - (b.minimum ?? Infinity);
     for (const supplier of records) {
-      const categories = supplier.categories ?? [];
-      if (category && !categories.includes(category)) continue;
-      const searchText = normalized([supplier.name, ...categories, ...supplier.products].join(" "));
-      if (!tokens.every(token => searchText.includes(token))) continue;
-      const result = assess(supplier, city, volume);
-      if (result.deliveryRank === 2 && !includeUnknown) continue;
-      results.push(result);
+      const base = Object.hasOwn(supplier, "baseSupplier") ? supplier.baseSupplier : supplier;
+      const variants = base ? [{ entry: base, offer: null }] : [];
+      for (const offer of supplier.offers ?? []) {
+        variants.push({ entry: {
+          name: supplier.name, categories: [offer.category], products: [offer.product],
+          deliveryCities: offer.city ? [offer.city] : [], minTonnes: offer.minTonnes
+        }, offer });
+      }
+      const matches = [];
+      for (const { entry, offer } of variants) {
+        const categories = entry.categories ?? [];
+        if (category && !categories.some(value => normalized(value) === normalized(category))) continue;
+        const text = normalized([entry.name, ...categories, ...entry.products].join(" "));
+        if (!tokens.every(token => text.includes(token))) continue;
+        const match = assess(entry, city, volume);
+        if (match.deliveryRank === 2 && !includeUnknown) continue;
+        matches.push({ ...match, offer, minimum: entry.minTonnes });
+      }
+      if (!matches.length) continue;
+      matches.sort(sort === "minimum" ? (a, b) => compareMinimum(a, b) || compareFit(a, b) : compareFit);
+      const best = matches[0];
+      const reasons = [...best.reasons];
+      if (best.offer) reasons.unshift(`Предложение: ${best.offer.product}.`);
+      results.push({ ...best, reasons, supplier, showBase: matches.some(match => !match.offer),
+        offers: matches.flatMap(match => match.offer ? [match.offer] : []) });
     }
     return results.sort((a, b) => {
       const byName = collator.compare(a.supplier.name, b.supplier.name);
       if (sort === "name") return byName;
       if (sort === "minimum") {
-        const minA = a.supplier.minTonnes ?? Infinity;
-        const minB = b.supplier.minTonnes ?? Infinity;
-        return (minA - minB) || byName;
+        return compareMinimum(a, b) || byName;
       }
       return a.fitRank - b.fitRank || a.deliveryRank - b.deliveryRank || byName;
     });
