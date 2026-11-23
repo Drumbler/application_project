@@ -65,6 +65,11 @@ h2 { font-size: clamp(1.5rem, 2vw, 1.95rem); line-height: 1.2; letter-spacing: -
 .mapping-status:has(#mapping-unmatched:not([hidden])), .mapping-status:has(#mapping-problems:not([hidden])) { background: #faf3e4; }
 .mapping-link { border: 0; background: transparent; padding: .55rem 0; font: inherit; font-weight: 550; color: var(--pine); cursor: pointer; text-decoration: underline; text-underline-offset: .2em; }
 .mapping-grid select[aria-invalid=true] { outline: 2px solid #8f2b1b; }
+.cell-edit { display: block; text-align: left; }
+.cell-editor { display: grid; gap: .4rem; max-width: 32rem; border-left: .2rem solid var(--pine); padding: .6rem .85rem; }
+.cell-editor label { font-weight: 650; }
+.cell-editor input { font: inherit; color: var(--ink); background: white; border: 1px solid #a1afa6; border-radius: .4rem; padding: .6rem .7rem; min-width: 0; width: 100%; }
+.cell-editor .edit-reason { margin: 0; font-size: .875rem; color: var(--muted); }
 .import-panel .sample-details summary { padding: .5rem 0; font-weight: 500; }
 .table-wrap { overflow: auto; max-height: 28rem; margin: .75rem 0; border: 1px solid var(--line); border-radius: .5rem; }
 .table-wrap table { border-collapse: collapse; width: 100%; color: var(--ink); font-size: .94rem; }

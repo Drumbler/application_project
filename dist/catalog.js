@@ -24,6 +24,11 @@ function addDetail(list, title, content) {
 
 const formatMoney = new Intl.NumberFormat("ru", { maximumFractionDigits: 6 });
 const formatDate = new Intl.DateTimeFormat("ru", { dateStyle: "short" });
+const correctionFields = {
+  company: "Поставщик", product: "Товар", category: "Категория", price: "Цена",
+  unit: "Единица цены", packKg: "Масса упаковки", minTonnes: "Минимальная партия",
+  city: "Город доставки", phone: "Телефон", url: "Сайт"
+};
 
 function webLink(url, label) {
   try {
@@ -51,6 +56,11 @@ function createOffer(offer) {
   const source = [offer.filename, offer.sheet, "строка " + offer.row];
   if (Number.isFinite(date.getTime())) source.push("импорт " + formatDate.format(date));
   block.append(element("p", "offer-source", source.join(" · ")));
+  const corrected = Object.entries(offer.corrections ?? {}).map(([key, original]) => {
+    const originalText = String(original?.error ?? original ?? "").trim();
+    return (correctionFields[key] ?? key) + (originalText ? " (было «" + originalText + "»)" : " (было пусто)");
+  });
+  if (corrected.length) block.append(element("p", "offer-source", "Исправлено вручную: " + corrected.join(", ") + "."));
   const link = webLink(offer.url, "Сайт из прайс-листа");
   if (link) block.append(link);
   if (offer.phone && /^tel:\+?[\d -]+$/i.test(offer.phoneHref ?? "")) {

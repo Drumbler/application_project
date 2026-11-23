@@ -1,0 +1,33 @@
+const { test } = require("node:test");
+const assert = require("node:assert/strict");
+const { createStore } = require("../lib/store.cjs");
+
+test("Предпросмотр указывает поле ошибки и сохраняет корректные строки только по подтверждению", t => {
+  const store = createStore(":memory:");
+  t.after(() => store.close());
+  const header = ["Компания", "Товар", "Категория", "Цена", "Единица", "Телефон", "Сайт"];
+  const valid = ["Мельница", "Мука", "Мука", 50, "кг", "", ""];
+  const fields = ["company", "product", "category", "price", "unit", "phone", "url"];
+  const mapping = Object.fromEntries(fields.map((field, index) => [field, index]));
+  const invalidValues = ["", "", "", "-1", "литр", "телефон", "нет ссылки"];
+  const malformed = fields.map((_, index) => valid.with(index, invalidValues[index]));
+  const payload = { filename: "offers.csv", sheet: "CSV", mapping, rows: [header, valid, ...malformed] };
+  const preview = store.process(payload);
+  assert.deepEqual(preview.items.slice(1).map(item => item.field), fields);
+  assert.equal(preview.counts.added, 1);
+  assert.equal(preview.counts.invalid, fields.length);
+  assert.deepEqual(store.catalog(), []);
+  const withoutUnit = store.process({ ...payload, rows: [header, valid], mapping: {company:0, product:1, category:2, price:3} });
+  assert.equal(withoutUnit.items[0].field, "unit");
+  payload.rows[2][0] = "Мельница";
+  const duplicate = store.process(payload);
+  assert.equal(duplicate.items[1].status, "invalid");
+  assert.ok(!duplicate.items[1].field);
+  payload.rows[2][0] = "Другая мельница";
+  const fixed = store.process(payload);
+  assert.equal(fixed.counts.added, 2);
+  assert.equal(fixed.counts.invalid, fields.length - 1);
+  assert.deepEqual(store.catalog(), []);
+  assert.deepEqual(store.process(payload, true).counts, fixed.counts);
+  assert.deepEqual(store.catalog().map(record => record.name), ["Мельница", "Другая мельница"]);
+});
